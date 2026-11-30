@@ -44,6 +44,14 @@ export default {
   async resendCredentials(mentorUuid: string) {
     return await api().post(`/mentor/${mentorUuid}/resend-credentials`);
   },
+  async delete(mentor: any) {
+    return await api()
+      .delete(`/mentor/${mentor.uuid}`)
+      .then((resp) => {
+        if (mentor.id) mentorRepo.destroy(mentor.id);
+        return resp;
+      });
+  },
   generateAndSaveMentorsFromDTO(mentorList: any) {
     mentorList.forEach((mentorDTO: any) => {
       const mentor = createMentorFromDTO(mentorDTO);

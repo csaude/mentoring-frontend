@@ -157,6 +157,17 @@
                                 >
                                 <q-tooltip class="bg-green-5">Reenviar credenciais de acesso por e-mail</q-tooltip>
                                 </q-btn>
+
+                                <q-btn
+                                flat
+                                round
+                                class="q-ml-md"
+                                color="red-7"
+                                icon="delete"
+                                @click="deleteMentor(props.row)"
+                                >
+                                <q-tooltip class="bg-red-5">Eliminar mentor (apenas sem dados na plataforma)</q-tooltip>
+                                </q-btn>
                             </div>
                             </q-td>
                         </q-tr>
@@ -268,6 +279,25 @@ const resendCredentials = (mentor) => {
             .then((resp) => {
                 Loading.hide();
                 alertSucess(resp.data?.message || 'Credenciais reenviadas com sucesso.');
+            })
+            .catch((error) => {
+                Loading.hide();
+                alertError(error.response?.data?.message || error.message);
+            });
+    });
+};
+
+const deleteMentor = (mentor) => {
+    alertWarningAction(
+        `Deseja eliminar definitivamente o mentor ${fullName(mentor.employee)} e o respectivo utilizador? Só é possível se o mentor ainda não tiver dados na plataforma.`
+    ).then((confirmed) => {
+        if (!confirmed) return;
+        Loading.show({ spinner: QSpinnerRings });
+        mentorService.delete(mentor)
+            .then((resp) => {
+                Loading.hide();
+                searchResults.value = searchResults.value.filter((m) => m.uuid !== mentor.uuid);
+                alertSucess(resp.data?.message || 'Mentor eliminado com sucesso.');
             })
             .catch((error) => {
                 Loading.hide();
