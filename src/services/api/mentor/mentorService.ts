@@ -41,6 +41,9 @@ export default {
         return error;
       });
   },
+  async resendCredentials(mentorUuid: string) {
+    return await api().post(`/mentor/${mentorUuid}/resend-credentials`);
+  },
   generateAndSaveMentorsFromDTO(mentorList: any) {
     mentorList.forEach((mentorDTO: any) => {
       const mentor = createMentorFromDTO(mentorDTO);

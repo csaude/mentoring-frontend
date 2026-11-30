@@ -145,6 +145,18 @@
                                 >
                                 <q-tooltip class="bg-green-5">Detalhar/Editar Mentor</q-tooltip>
                                 </q-btn>
+
+                                <q-btn
+                                flat
+                                round
+                                class="q-ml-md"
+                                color="primary"
+                                icon="forward_to_inbox"
+                                :disable="!props.row.employee.email"
+                                @click="resendCredentials(props.row)"
+                                >
+                                <q-tooltip class="bg-green-5">Reenviar credenciais de acesso por e-mail</q-tooltip>
+                                </q-btn>
                             </div>
                             </q-td>
                         </q-tr>
@@ -177,9 +189,11 @@ import { onMounted, ref } from 'vue'
 import UsersService from 'src/services/api/user/UsersService'
 import useMentor from 'src/composables/mentor/mentorMethods'
 import { Loading, QSpinnerRings } from 'quasar';
+import { useSwal } from 'src/composables/shared/dialog/dialog';
 
 
 const { createMentorFromDTO } = useMentor();
+const { alertSucess, alertError, alertWarningAction } = useSwal();
 const searchParams = ref(new Mentor({
                             employee: new Employee()
                         }));
@@ -242,6 +256,24 @@ const search = () => {
         Loading.hide();
         console.error(error);
       });
+};
+
+const resendCredentials = (mentor) => {
+    alertWarningAction(
+        `Será gerada uma nova senha para ${fullName(mentor.employee)} e enviada para ${mentor.employee.email}. A senha anterior deixará de funcionar. Deseja continuar?`
+    ).then((confirmed) => {
+        if (!confirmed) return;
+        Loading.show({ spinner: QSpinnerRings });
+        mentorService.resendCredentials(mentor.uuid)
+            .then((resp) => {
+                Loading.hide();
+                alertSucess(resp.data?.message || 'Credenciais reenviadas com sucesso.');
+            })
+            .catch((error) => {
+                Loading.hide();
+                alertError(error.response?.data?.message || error.message);
+            });
+    });
 };
 
 const manageMentoringAreas = (mentor) => {
