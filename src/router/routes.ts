@@ -14,6 +14,10 @@ const routes: RouteRecordRaw[] = [
     },
     children: [
       {
+        path: '',
+        redirect: '/home',
+      },
+      {
         path: '/mentors',
         component: () => import('pages/Mentors/Mentors.vue'),
       },
@@ -55,11 +59,6 @@ const routes: RouteRecordRaw[] = [
       {
         path: '/settings',
         component: () => import('pages/Settings/Settings.vue'),
-      },
-      {
-        path: '/progresso',
-        component: () => import('pages/Progress/Progress.vue'),
-        meta: { title: 'Progresso de Rondas/Sessões' },
       },
     ],
   },

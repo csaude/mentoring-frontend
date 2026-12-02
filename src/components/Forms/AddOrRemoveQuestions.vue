@@ -2,14 +2,14 @@
   <q-card style="width: 85vw; max-width: 90vw;">
     <div class="page-container">
       <div>
-        <q-banner dense inline-actions class="text-white bg-primary q-px-md">
+        <q-banner dense inline-actions class="text-white bg-primary q-px-md section-banner">
           Pesquisa de Competências do {{ selectedForm.programmaticArea.program.description }}
           <template v-slot:action>
             <q-btn
               flat
               round
               class="q-ml-md"
-              color="red"
+              color="grey-4"
               icon="close"
               @click="close"
             >
@@ -77,13 +77,19 @@
           <q-btn
             label="Fechar"
             class="float-right"
-            color="red"
+            outline
+            rounded
+            no-caps
+            color="grey-8"
             @click="close"
           />
           <q-btn
             class="float-right q-ml-md"
             type="submit"
             label="Adicionar"
+            unelevated
+            rounded
+            no-caps
             color="primary"
             @click="addSelectedQuestions()"
           />
@@ -100,7 +106,6 @@ import Question from 'src/stores/model/question/Question';
 import ResponseType from 'src/stores/model/question/ResponseType';
 import EvaluationType from 'src/stores/model/question/EvaluationType';
 import questionService from 'src/services/api/question/questionService';
-import { Loading, QSpinnerRings } from 'quasar';
 import { v4 as uuid } from 'uuid';
 import { useSwal } from 'src/composables/shared/dialog/dialog';
 import Program from 'src/stores/model/program/Program';
@@ -110,7 +115,7 @@ const props = defineProps(['searchParams', 'formSection', 'selectedForm']);
 const emit = defineEmits(['close','addSelectedQuestions']);
 
 // Alert utility
-const { alertSucess, alertError, alertWarningAction } = useSwal();
+const { alertError } = useSwal();
 
 const loading = ref(false);
 // Pagination state
@@ -213,12 +218,6 @@ watch(pagination, () => {
     searchQuestions();
   }
 });
-
-// Function to initiate the search (from the user clicking a button)
-const initiateSearch = () => {
-  isSearchInitialized.value = true; // Mark that the user has initiated a search
-  searchQuestions();
-};
 
 const close =()=> {
   emit('close');

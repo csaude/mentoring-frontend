@@ -3,21 +3,21 @@
     <div class="q-ma-md page-container">
       <form @submit.prevent="submitForm" ref="myForm">
         <div class="q-ma-md">
-          <q-banner dense inline-actions class="text-white bg-primary q-px-md">
+          <q-banner dense inline-actions class="text-white bg-primary q-px-md section-banner">
             Dados do Mentorado
             <template v-slot:action>
               <q-img src="~assets/mentoring.png" />
             </template>
           </q-banner>
-          <div class="page-input-container q-pa-md">
+          <div class="page-input-container manage-form q-pa-md">
             <div class="q-mt-lg">
               <div class="row items-center q-mb-md">
-                <q-icon name="person_outline" size="sm" />
-                <span class="q-pl-sm text-subtitle2"
+                <q-icon name="person_outline" size="sm" color="primary" />
+                <span class="q-pl-sm text-subtitle2 text-weight-bold"
                   >Identificação do Mentorado</span
                 >
               </div>
-              <q-separator color="grey-13" size="1px" />
+              <q-separator color="grey-4" size="1px" />
             </div>
             <div class="row q-my-sm">
               <q-input
@@ -88,10 +88,10 @@
             </div>
             <div class="q-mt-lg">
               <div class="row items-center q-mb-md">
-                <q-icon name="call" size="sm" />
-                <span class="q-pl-sm text-subtitle2">Contacto</span>
+                <q-icon name="call" size="sm" color="primary" />
+                <span class="q-pl-sm text-subtitle2 text-weight-bold">Contacto</span>
               </div>
-              <q-separator color="grey-13" size="1px" />
+              <q-separator color="grey-4" size="1px" />
             </div>
             <div class="row q-my-sm">
               <q-input
@@ -143,10 +143,10 @@
             </div>
             <div class="q-mt-lg">
               <div class="row items-center q-mb-md">
-                <q-icon name="engineering" size="sm" />
-                <span class="q-pl-sm text-subtitle2">Informação Laboral</span>
+                <q-icon name="engineering" size="sm" color="primary" />
+                <span class="q-pl-sm text-subtitle2 text-weight-bold">Informação Laboral</span>
               </div>
-              <q-separator color="grey-13" size="1px" />
+              <q-separator color="grey-4" size="1px" />
             </div>
             <div class="row q-my-sm">
               <q-select
@@ -259,10 +259,10 @@
             </div>
             <div class="q-mt-lg">
               <div class="row items-center q-mb-md">
-                <q-icon name="local_hospital" size="sm" />
-                <span class="q-pl-sm text-subtitle2">Unidade Sanitária</span>
+                <q-icon name="local_hospital" size="sm" color="primary" />
+                <span class="q-pl-sm text-subtitle2 text-weight-bold">Unidade Sanitária</span>
               </div>
-              <q-separator color="grey-13" size="1px" />
+              <q-separator color="grey-4" size="1px" />
             </div>
             <div class="row q-my-sm">
               <q-select
@@ -345,13 +345,19 @@
               <q-btn
                 label="Cancelar"
                 class="float-right"
-                color="red"
+                outline
+                rounded
+                no-caps
+                color="grey-8"
                 @click="cancel()"
               />
               <q-btn
                 class="float-right q-ml-md"
                 type="submit"
                 label="Submeter"
+                unelevated
+                rounded
+                no-caps
                 color="primary"
               />
             </div>
@@ -375,7 +381,6 @@ import partnerService from 'src/services/api/partner/partnerService';
 import userMentees from 'src/composables/mentees/menteesMethods';
 import menteesService from 'src/services/api/mentees/menteesService';
 import { useSwal } from 'src/composables/shared/dialog/dialog';
-import { useRouter, useRoute } from 'vue-router';
 import { Loading, QSpinnerRings } from 'quasar';
 
 const mentee = ref(
@@ -394,14 +399,13 @@ const emit = defineEmits(['editMentees', 'close']);
 
 const { createDTOFromMentees } = userMentees();
 const { stringContains } = useStringUtils();
-const { alertSucess, alertError, alertSucessAction } = useSwal();
+const { alertSucess, alertError } = useSwal();
 const filterRedDistricts = ref([]);
 const filterRedHealthFacilities = ref([]);
 const filterRedCategories = ref([]);
 const filterRedPartners = ref([]);
 const selectedMenteeLaborInfo = ref('');
 const menteeLaborInfo = ref(['SNS', 'ONG']);
-const location = ref(new Location());
 
 //Ref's
 const nameRef = ref(null);
@@ -417,10 +421,7 @@ const provinceRef = ref(null);
 const districtRef = ref(null);
 const hfRef = ref(null);
 
-const router = useRouter();
-
 const selectedMentee = inject('selectedMentee');
-const step = inject('step');
 mentee.value = menteesService.getById(selectedMentee.value.id);
 
 onMounted(() => {
@@ -494,7 +495,7 @@ const submitForm = () => {
       .update(createDTOFromMentees(new Mentees(target_copy)))
       .then((resp) => {
         if (resp.status === 200 || resp.status === 201) {
-          alertSucess('Mentorando actualizado.').then((result) => {
+          alertSucess('Mentorando actualizado.').then(() => {
             cancel();
           });
         } else {
@@ -533,7 +534,7 @@ const isValidPhoneNumber = (phoneNumber) => {
   return phoneNumber !== '' && !stringContains(phoneNumber, '_');
 };
 
-const filterPartners = (val, update, abort) => {
+const filterPartners = (val, update) => {
   const stringOptions = partners;
   if (val === '') {
     update(() => {
@@ -557,7 +558,7 @@ const filterPartners = (val, update, abort) => {
   }
 };
 
-const filterDistricts = (val, update, abort) => {
+const filterDistricts = (val, update) => {
   const stringOptions = districts;
   if (val === '') {
     update(() => {
@@ -596,7 +597,7 @@ const healthFacilities = computed(() => {
   }
 });
 
-const filterHealthFacilities = (val, update, abort) => {
+const filterHealthFacilities = (val, update) => {
   const stringOptions = healthFacilities;
   if (val === '') {
     update(() => {
@@ -624,7 +625,7 @@ const filterHealthFacilities = (val, update, abort) => {
   }
 };
 
-const filterCategories = (val, update, abort) => {
+const filterCategories = (val, update) => {
   const stringOptions = categories;
   if (val === '') {
     update(() => {
@@ -648,10 +649,6 @@ const filterCategories = (val, update, abort) => {
         });
     });
   }
-};
-
-const init = () => {
-  mentee.value.employee.locations.push(location);
 };
 
 const onChangeProvincia = () => {

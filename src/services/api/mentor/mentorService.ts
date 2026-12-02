@@ -1,7 +1,5 @@
 import api from '../apiService/apiService';
 import { useRepo } from 'pinia-orm';
-import { UserDTO } from 'src/services/dto/user/UserDTO';
-import { plainToClass } from 'class-transformer';
 import Mentor from 'src/stores/model/mentor/Mentor';
 import useMentor from 'src/composables/mentor/mentorMethods';
 
@@ -41,6 +39,17 @@ export default {
       .catch((error) => {
         console.error('Error', error);
         return error;
+      });
+  },
+  async resendCredentials(mentorUuid: string) {
+    return await api().post(`/mentor/${mentorUuid}/resend-credentials`);
+  },
+  async delete(mentor: any) {
+    return await api()
+      .delete(`/mentor/${mentor.uuid}`)
+      .then((resp) => {
+        if (mentor.id) mentorRepo.destroy(mentor.id);
+        return resp;
       });
   },
   generateAndSaveMentorsFromDTO(mentorList: any) {

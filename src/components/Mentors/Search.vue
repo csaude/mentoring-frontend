@@ -1,7 +1,7 @@
 <template>
     <div class="q-pt-sm" style="height: 100%;">
 
-        <div class="q-ma-md q-pa-md page-container">
+        <div class="q-ma-md q-pa-md page-container manage-form">
             <div class="row">
                 <q-input
                     outlined
@@ -64,7 +64,9 @@
 
                     @click="search"
                     class="q-ml-md q-mb-xs float-right"
-                    square
+                    unelevated
+                    rounded
+                    no-caps
                     color="primary"
                     icon="search"
                 >
@@ -74,8 +76,10 @@
 
                     @click="clearSearchParams"
                     class="q-ml-md q-mb-xs float-right"
-                    square
-                    color="amber"
+                    outline
+                    rounded
+                    no-caps
+                    color="grey-8"
                     icon="clear"
                 >
                     <q-tooltip class="bg-amber-5">Limpar</q-tooltip>
@@ -124,7 +128,7 @@
                                 flat
                                 round
                                 class="q-ml-md"
-                                color="yellow-10"
+                                color="orange-7"
                                 icon="edit_note"
                                 @click="manageMentoringAreas(props.row)"
                                 >
@@ -135,11 +139,34 @@
                                 flat
                                 round
                                 class="q-ml-md"
-                                color="green-8"
+                                color="grey-8"
                                 icon="edit"
                                 @click="editMentor(props.row)"
                                 >
                                 <q-tooltip class="bg-green-5">Detalhar/Editar Mentor</q-tooltip>
+                                </q-btn>
+
+                                <q-btn
+                                flat
+                                round
+                                class="q-ml-md"
+                                color="primary"
+                                icon="forward_to_inbox"
+                                :disable="!props.row.employee.email"
+                                @click="resendCredentials(props.row)"
+                                >
+                                <q-tooltip class="bg-green-5">Reenviar credenciais de acesso por e-mail</q-tooltip>
+                                </q-btn>
+
+                                <q-btn
+                                flat
+                                round
+                                class="q-ml-md"
+                                color="red-7"
+                                icon="delete"
+                                @click="deleteMentor(props.row)"
+                                >
+                                <q-tooltip class="bg-red-5">Eliminar mentor (apenas sem dados na plataforma)</q-tooltip>
                                 </q-btn>
                             </div>
                             </q-td>
@@ -169,18 +196,19 @@ import mentorService from 'src/services/api/mentor/mentorService'
 import Mentor from 'src/stores/model/mentor/Mentor'
 import Employee from 'src/stores/model/employee/Employee'
 import User from 'src/stores/model/user/User'
-import { onMounted, ref, toRaw, inject } from 'vue'
+import { onMounted, ref } from 'vue'
 import UsersService from 'src/services/api/user/UsersService'
-import useMentor from "src/composables/mentor/mentorMethods"
+import useMentor from 'src/composables/mentor/mentorMethods'
 import { Loading, QSpinnerRings } from 'quasar';
+import { useSwal } from 'src/composables/shared/dialog/dialog';
 
 
 const { createMentorFromDTO } = useMentor();
+const { alertSucess, alertError, alertWarningAction } = useSwal();
 const searchParams = ref(new Mentor({
                             employee: new Employee()
                         }));
 const { fullName } = useEmployee();
-const step = inject('step');
 const searchResults = ref([]);
 const selectedMentor = ref('');
 const columns = [
@@ -239,6 +267,43 @@ const search = () => {
         Loading.hide();
         console.error(error);
       });
+};
+
+const resendCredentials = (mentor) => {
+    alertWarningAction(
+        `Será gerada uma nova senha para ${fullName(mentor.employee)} e enviada para ${mentor.employee.email}. A senha anterior deixará de funcionar. Deseja continuar?`
+    ).then((confirmed) => {
+        if (!confirmed) return;
+        Loading.show({ spinner: QSpinnerRings });
+        mentorService.resendCredentials(mentor.uuid)
+            .then((resp) => {
+                Loading.hide();
+                alertSucess(resp.data?.message || 'Credenciais reenviadas com sucesso.');
+            })
+            .catch((error) => {
+                Loading.hide();
+                alertError(error.response?.data?.message || error.message);
+            });
+    });
+};
+
+const deleteMentor = (mentor) => {
+    alertWarningAction(
+        `Deseja eliminar definitivamente o mentor ${fullName(mentor.employee)} e o respectivo utilizador? Só é possível se o mentor ainda não tiver dados na plataforma.`
+    ).then((confirmed) => {
+        if (!confirmed) return;
+        Loading.show({ spinner: QSpinnerRings });
+        mentorService.delete(mentor)
+            .then((resp) => {
+                Loading.hide();
+                searchResults.value = searchResults.value.filter((m) => m.uuid !== mentor.uuid);
+                alertSucess(resp.data?.message || 'Mentor eliminado com sucesso.');
+            })
+            .catch((error) => {
+                Loading.hide();
+                alertError(error.response?.data?.message || error.message);
+            });
+    });
 };
 
 const manageMentoringAreas = (mentor) => {

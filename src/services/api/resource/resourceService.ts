@@ -2,7 +2,6 @@ import api from '../apiService/apiService';
 import { useRepo } from 'pinia-orm';
 import Resource from 'src/stores/model/resource/Resource';
 import useResource from 'src/composables/resource/resourceMethods';
-import { handleError } from 'vue';
 
 const repo = useRepo(Resource);
 const { createResourceFromDTO } = useResource();
@@ -46,8 +45,12 @@ export default {
   },
   async updateResourceTreeWithoutFile(resourceDTO: any) {
     let resp = null;
+    const formData = new FormData();
+    formData.append('id', resourceDTO.id);
+    formData.append('uuid', resourceDTO.uuid);
+    formData.append('resource', resourceDTO.resource);
     resp = await api()
-      .patch('/resources/updateresourcetreewithoutfile', resourceDTO)
+      .patch('/resources/updateresourcetree', formData)
       .then((resp) => {
         repo.save(createResourceFromDTO(resp.data));
         return resp;
@@ -68,7 +71,7 @@ export default {
 
   async loadFile(fileName: string) {
     let responseStatus = null;
-    const resp = await api()
+    await api()
       .get('/resources/load', {
         responseType: 'blob',
         params: { fileName },

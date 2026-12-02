@@ -1,6 +1,6 @@
 <template>
   <div class="q-pt-sm" style="height: 100%">
-    <div class="q-ma-md q-pa-md page-container">
+    <div class="q-ma-md q-pa-md page-container manage-form">
       <div class="row">
         <q-input
           outlined
@@ -59,7 +59,9 @@
         <q-btn
           @click="search"
           class="q-ml-md q-mb-xs float-right"
-          square
+          unelevated
+          rounded
+          no-caps
           color="primary"
           icon="search"
         >
@@ -68,8 +70,10 @@
         <q-btn
           @click="clearSearchParams"
           class="q-ml-md q-mb-xs float-right"
-          square
-          color="amber"
+          outline
+          rounded
+          no-caps
+          color="grey-8"
           icon="clear"
         >
           <q-tooltip class="bg-amber-5">Limpar</q-tooltip>
@@ -118,7 +122,7 @@
                     flat
                     round
                     class="q-ml-md"
-                    color="green-8"
+                    color="grey-8"
                     icon="edit"
                     @click="editMentees(props.row)"
                   >
@@ -139,10 +143,8 @@ import menteesService from 'src/services/api/mentees/menteesService';
 import Mentees from 'src/stores/model/mentees/Mentees';
 import Employee from 'src/stores/model/employee/Employee';
 import User from 'src/stores/model/user/User';
-import { onMounted, ref, toRaw, inject } from 'vue';
+import { onMounted, ref } from 'vue';
 import UsersService from 'src/services/api/user/UsersService';
-import { provide } from 'vue';
-import { useRouter } from 'vue-router';
 
 const searchParams = ref(
   new Mentees({
@@ -151,10 +153,8 @@ const searchParams = ref(
 );
 
 const { fullName } = useEmployee();
-const step = inject('step');
 const searchResults = ref([]);
 const selectedMentees = ref('');
-const router = useRouter();
 
 const columns = [
   {
@@ -218,7 +218,7 @@ const search = () => {
 
   menteesService
     .search(params)
-    .then((response) => {
+    .then(() => {
       searchResults.value = menteesService.getMenteesList();
     })
     .catch((error) => {
